@@ -3,6 +3,8 @@ using CustomIdentitywithJwt.Dtos;
 using CustomIdentitywithJwt.Entities;
 using CustomIdentitywithJwt.Services;
 using CustomIdentitywithJwt.Types;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CustomIdentitywithJwt.Managers
 {
@@ -30,7 +32,46 @@ namespace CustomIdentitywithJwt.Managers
                 IsSucceed = true,
                 Message = "Kullanıcı kayde gerçekleşti."
             };
-        }   
+        }
+
+
+        public async Task<ServiceMessage<UserInfoDto>> LoginUser(LoginUserDto user)
+        {
+            var userEntity = _context.Users.Where(x => x.Email.ToLower() == user.Email.ToLower()).FirstOrDefault();
+
+            if(userEntity is null)
+            {
+                return new ServiceMessage<UserInfoDto>
+                {
+                    IsSucceed = false,
+                    Message = "Kullanıcı adı veya şifre hatalı "
+
+                };
+            }
+
+            if(userEntity.Password == user.Password)
+            {
+                return new ServiceMessage<UserInfoDto>
+                {
+                    IsSucceed = true,
+                    Message = "Kullanıcı doğrulandı.",
+                    Data = new UserInfoDto
+                    {
+                        Id = userEntity.Id,
+                        Email = userEntity.Email,
+                        UserType = userEntity.UserType
+                    }
+                };
+            }
+            else
+            {
+                return new ServiceMessage<UserInfoDto>
+                {
+                    IsSucceed = false,
+                    Message = "Kullanıcı adı veya şifre hatalı."
+                };
+            }
+        }
     }
 }
 
